@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mango UI Inspector</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header><span class="mark" aria-hidden="true">M</span><div><p class="eyebrow">MANGO · ИНСТРУМЕНТЫ</p><h1>UI Inspector</h1></div><span class="local">Локально</span></header>
+  <main>
+    <p class="intro">Откройте сайт, запустите обход — получите его страницы, оформление и скриншоты в одном архиве.</p>
+    <div class="page"><span class="dot"></span><span id="page">Определяем вкладку…</span></div>
+    <div class="features"><span>Цвета и шрифты</span><span>Поля и кнопки</span><span>Компоненты UI</span><span>Анимации CSS</span></div>
+    <section class="crawl-panel">
+      <h2>Автоматический обход сайта</h2>
+      <div class="crawl-options"><label>До страниц<input id="max-pages" type="number" min="1" max="500" value="50"></label><label>Снимков на страницу<input id="max-shots" type="number" min="1" max="12" value="6"></label></div>
+      <button id="crawl-start" class="primary" disabled>Разобрать сайт со скриншотами</button>
+      <p class="hint">Оставьте вкладку сайта открытой. Панель можно закрыть. Обход прокручивает страницы и переходит по ссылкам этого сайта; по завершении скачает ZIP. Новый запуск заменяет предыдущий отчёт.</p>
+      <p id="crawl-status" class="status" role="status" aria-live="polite">Готовим автоматический режим…</p>
+      <div class="exports"><button id="crawl-pause" hidden>Пауза</button><button id="crawl-resume" hidden>Продолжить</button><button id="crawl-stop" hidden>Стоп</button><button id="crawl-report" hidden>Отчёт</button></div>
+    </section>
+    <h2>Только открытая страница</h2>
+    <label class="option"><input id="screenshot" type="checkbox"><span>Добавить снимок видимой области<small>На снимке будет всё, что видно на странице.</small></span></label>
+    <button id="scan" class="primary" disabled>Разобрать страницу</button>
+    <p id="status" class="status" role="status" aria-live="polite">Ожидание вкладки</p>
+    <section id="result" hidden>
+      <div class="stats"><div><b id="elements">0</b><span>элементов</span></div><div><b id="controls">0</b><span>управлений</span></div><div><b id="components">0</b><span>типов UI</span></div></div>
+      <h2>Сохранить отчёт</h2>
+      <div class="exports"><button id="html">HTML</button><button id="json">JSON</button><button id="csv">CSV</button></div>
+      <button id="png" class="secondary" hidden>Сохранить снимок PNG</button>
+      <p class="hint">HTML открывается в браузере. JSON содержит все измерения; CSV — список элементов управления. Сохраните отчёт до закрытия панели: результаты хранятся только в ней.</p>
+    </section>
+    <details><summary>Как это работает</summary><p>Сбор выполняется только по нажатию. Программа читает оформление и подписи отображаемых элементов. Значения полей, cookies и хранилище аккаунта не собираются.</p><p>Кнопки не нажимаются. Отчёт описывает интерфейс, но не подтверждает работу функций за ним. Страницы внутри iframe и Shadow DOM не разбираются.</p></details>
+  </main>
+  <footer>Данные и снимки остаются на вашем компьютере.</footer>
+  <script src="popup.js" type="module"></script>
+</body>
+</html>

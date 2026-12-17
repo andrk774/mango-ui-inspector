@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UI Inspector — обход сайта</title><link rel="stylesheet" href="crawl.css"></head>
+<body><main><header><p class="eyebrow">MANGO · UI INSPECTOR</p><h1>Сайт в деталях</h1><p id="origin">Загрузка отчёта…</p><div class="actions"><button id="export" class="primary" disabled>Скачать всё · ZIP</button><button id="resume" hidden>Продолжить обход</button><button id="stop" hidden>Остановить</button></div></header>
+<section class="summary"><div><b id="count">0</b><span>страниц</span></div><div><b id="shots">0</b><span>скриншотов</span></div><div><b id="queue">0</b><span>в очереди</span></div><div><b id="errors">0</b><span>ошибок</span></div></section>
+<p id="status" role="status" aria-live="polite"></p><p id="limits" class="muted"></p><div id="pages" class="pages"></div>
+<section id="empty" hidden>Отчёта ещё нет. Откройте нужный сайт и нажмите «Разобрать сайт со скриншотами» в расширении.</section>
+<footer>Обход доступных ссылок, а не проверка всех функций сайта. Формы и действия не запускаются. Снимки могут содержать личные данные. Данные хранятся локально до следующего обхода.</footer></main><script type="module" src="crawl.js"></script></body></html>

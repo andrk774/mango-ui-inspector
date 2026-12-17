@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Mango UI Inspector",
+  "version": "1.1.1",
+  "minimum_chrome_version": "120",
+  "description": "Автоматический обход страниц сайта, разбор UI и скриншоты в локальном архиве.",
+  "permissions": ["activeTab", "scripting", "downloads", "alarms"],
+  "background": {"service_worker": "background.js", "type": "module"},
+  "action": {
+    "default_title": "Разобрать интерфейс страницы",
+    "default_popup": "popup.html"
+  }
+}
