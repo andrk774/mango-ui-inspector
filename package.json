@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Local, user-triggered interface inventory for Chrome and Edge",
   "scripts": {
-    "test": "node --test tests/core.test.mjs tests/browser.test.mjs tests/crawl.test.mjs"
+    "test": "node --test --test-concurrency=1 tests/core.test.mjs tests/browser.test.mjs tests/crawl.test.mjs tests/android.test.mjs"
   },
   "devDependencies": {
     "playwright": "1.58.2"

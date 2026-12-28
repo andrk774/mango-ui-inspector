@@ -1,11 +1,30 @@
 import { collectPage } from './collector.js';
 import { controlsCSV, renderHTML } from './report.js';
+import { androidReport, comparePlatforms } from './android-report.js';
 
 const $ = (id) => document.getElementById(id);
 let report = null;
 let screenshot = '';
 let activeTab = null;
 let scanning = false;
+let android = null;
+$('android-files').addEventListener('change', async (event) => {
+  android = null; $('android-save').disabled = true;
+  try {
+    const files = [...event.target.files];
+    if (files.length > 200 || files.some(f => f.size > 1000000) || files.reduce((n,f) => n+f.size,0) > 8000000) throw new Error('Лимит: 200 файлов, 1 МБ каждый, 8 МБ всего.');
+    android = androidReport(await Promise.all(files.map(async f => ({name:f.webkitRelativePath || f.name, text:await f.text()}))));
+    $('android-status').textContent = `${android.files.length} файлов · ${android.controls.length} элементов · ${android.tokens.length} токенов. Для сравнения соберите открытую веб-страницу.`;
+    $('android-save').disabled = false;
+  } catch (e) { $('android-status').textContent = e.message; }
+});
+$('android-save').addEventListener('click', async () => {
+  if (!android) return;
+  const url = URL.createObjectURL(new Blob([JSON.stringify({android,comparison:comparePlatforms(android,report)},null,2)], {type:'application/json'}));
+  try { await chrome.downloads.download({url, filename:'mango-ui-android-comparison.json',saveAs:true}); }
+  catch (e) { $('android-status').textContent = e.message; }
+  finally { setTimeout(() => URL.revokeObjectURL(url),60000); }
+});
 
 function status(message, error = false) {
   $('status').textContent = message;
