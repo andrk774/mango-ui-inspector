@@ -17,7 +17,7 @@ test('browser collector and popup export workflow', async () => {
     const pathname = new URL(req.url, 'http://localhost').pathname;
     if (pathname === '/fixture') { res.setHeader('Content-Type', 'text/html; charset=utf-8'); res.end(fixture); return; }
     const name = pathname.replace(/^\//, '');
-    if (!['popup.html', 'popup.css', 'popup.js', 'collector.js', 'report.js'].includes(name)) { res.writeHead(404).end(); return; }
+    if (!['popup.html', 'popup.css', 'popup.js', 'collector.js', 'report.js', 'android-report.js'].includes(name)) { res.writeHead(404).end(); return; }
     res.setHeader('Content-Type', name.endsWith('.js') ? 'text/javascript; charset=utf-8' : name.endsWith('.css') ? 'text/css; charset=utf-8' : 'text/html; charset=utf-8');
     res.end(await readFile(`${root}/extension/${name}`));
   });
