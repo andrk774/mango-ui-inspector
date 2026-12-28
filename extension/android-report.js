@@ -26,6 +26,8 @@ export function androidReport(files, Parser = DOMParser) {
 }
 export function androidRole(type) {
   const name = type.split('.').pop();
+  if (/RadioButton$/.test(name)) return 'radio';
+  if (/ToggleButton$/.test(name)) return 'switch';
   if (/Button$/.test(name)) return 'button';
   if (/EditText$/.test(name)) return 'textbox';
   if (/Switch/.test(name)) return 'switch';
@@ -36,6 +38,6 @@ export function androidRole(type) {
   return '';
 }
 export function comparePlatforms(android, web) {
-  const counts = controls => controls.reduce((out,c) => {out[c.role] = (out[c.role] || 0) + 1; return out;}, {});
+  const counts = controls => controls.reduce((out,c) => {out[c.role] = (out[c.role] || 0) + 1; return out;}, Object.create(null));
   return {androidRoles:counts(android.controls), webRoles:counts(web?.controls || []), androidTokens:android.tokens, webTokens:web?.tokens || {}, interpretation:'Сопоставление ролей и исходных токенов, не оценка визуального совпадения. Android dp/sp и CSS px не пересчитываются; темы и локали требуют отдельной проверки.'};
 }

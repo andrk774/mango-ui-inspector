@@ -2,6 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {androidReport, androidRole, comparePlatforms} from '../extension/android-report.js';
+test('specific Android button roles and unusual web role names retain correct counts',()=>{
+  assert.equal(androidRole('android.widget.RadioButton'),'radio');
+  assert.equal(androidRole('android.widget.ToggleButton'),'switch');
+  assert.equal(androidRole('android.widget.Button'),'button');
+  const result=comparePlatforms({controls:[],tokens:[]},{controls:[{role:'constructor'},{role:'__proto__'},{role:'button'}]});
+  assert.equal(result.webRoles.constructor,1);assert.equal(result.webRoles.__proto__,1);assert.equal(result.webRoles.button,1);
+});
 test('decoded Android resources, roles and units remain separate from web', async () => {
   const browser = await chromium.launch({headless:true,executablePath:process.env.BROWSER_PATH || undefined});
   try {
