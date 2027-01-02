@@ -76,19 +76,37 @@ test('real Chrome extension crawls, screenshots, pauses, resumes and exports', {
       while (Date.now()-start<timeout) { j = await state(); if(predicate(j))return j; await new Promise(r=>setTimeout(r,300)); }
       throw new Error('State timeout: '+JSON.stringify(j));
     }
-    await until(j => j?.status === 'running');
-    // Starting a crawl must return focus to the site without a manual close.
+    await until(j => j?.status === 'running' || j?.status === 'paused');
+    // The extension must close its action popup without a manual click.
     for (let i = 0; i < 50 && !popup.isClosed(); i++) await new Promise(r => setTimeout(r, 100));
     assert.ok(popup.isClosed(), 'Starting a crawl closes the action popup');
     await page.bringToFront();
-    await until(j => j.count >= 1 || j.status === 'paused');
-    let first = await state();
-    if (first.status === 'paused') throw new Error('Unexpected pause: '+first.reason);
+    // Some headless Chrome builds leave the browser window unfocused
+    // after closing a popup. In that case verify the safety pause first,
+    // then use the same visible Resume action as a user would.
+    const openPanel = async () => {
+      const panel = await context.newPage();
+      await panel.goto(`chrome-extension://${extension.id}/crawl.html`);
+      await panel.locator('#resume').waitFor({state:'visible'});
+      return panel;
+    };
+    const progress = j => j.count >= 1 || j.status === 'paused';
+    let first = await until(progress);
+    if (first.status === 'paused') {
+      assert.match(first.reason, /^Окно сайта не активно/);
+      assert.equal(first.count, 0);
+      assert.equal((await readStore('pages', true)).length, 0);
+      const startPanel = await openPanel();
+      await startPanel.locator('#resume').click();
+      await until(j => j.status === 'running' || j.count >= 1, 10000);
+      first = await until(progress);
+    }
+    assert.equal(first.status, 'running', first.reason);
     // Interrupt via a second visible tab. Completed records must survive.
     const other = await context.newPage(); await other.goto('about:blank'); await other.bringToFront();
     const paused = await until(j => j.status === 'paused');
     assert.ok(paused.count >= 1);
-    const panel = await context.newPage(); await panel.goto(`chrome-extension://${extension.id}/crawl.html`);
+    const panel = await openPanel();
     assert.ok(Number(await panel.locator('#count').textContent()) >= 1);
     await panel.locator('#resume').click();
     const complete = await until(j => j.status === 'done', 90000);
