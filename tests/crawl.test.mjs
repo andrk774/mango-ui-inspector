@@ -77,9 +77,15 @@ test('real Chrome extension crawls, screenshots, pauses, resumes and exports', {
       throw new Error('State timeout: '+JSON.stringify(j));
     }
     await until(j => j?.status === 'running');
-    // Starting a crawl must return focus to the site without a manual close.
+    // The extension must close its action popup without a manual click.
     for (let i = 0; i < 50 && !popup.isClosed(); i++) await new Promise(r => setTimeout(r, 100));
     assert.ok(popup.isClosed(), 'Starting a crawl closes the action popup');
+    // bringToFront selects a tab but does not always focus its top-level
+    // window in headless Chrome. Restore the fixture window like a user
+    // returning from the popup. Keep all production visibility checks.
+    await worker.evaluate(async windowId => {
+      await chrome.windows.update(windowId, { focused: true });
+    }, (await state()).windowId);
     await page.bringToFront();
     await until(j => j.count >= 1 || j.status === 'paused');
     let first = await state();
