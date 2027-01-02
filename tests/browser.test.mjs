@@ -78,6 +78,30 @@ test('browser collector and popup export workflow', async () => {
     assert.ok(downloads[1].text.includes('Отправить'));
     assert.ok(downloads[2].text.includes('default-src'));
     await popup.screenshot({ path: `${root}/examples/popup.png`, fullPage: true });
+    // A slow earlier selection must not replace the latest export or its status.
+    for (const reject of [false, true]) {
+      await popup.evaluate(() => {
+        const input = document.querySelector('#android-files');
+        const slow = new File(['<Button/>'], 'old.xml');
+        slow.text = () => new Promise((resolve, reject) => {
+          window.finishOld = fail => fail ? reject(new Error('stale read')) : resolve('<Button/>');
+        });
+        for (const file of [slow, new File(['<LinearLayout><Button/><EditText/></LinearLayout>'], 'latest.xml')]) {
+          const dt = new DataTransfer();
+          dt.items.add(file);
+          input.files = dt.files;
+          input.dispatchEvent(new Event('change'));
+        }
+      });
+      await popup.waitForFunction(() => !document.querySelector('#android-save').disabled);
+      await popup.evaluate(fail => window.finishOld(fail), reject);
+      await popup.locator('#android-save').click();
+      const count = reject ? 5 : 4;
+      await popup.waitForFunction(expected => window.downloads.length === expected, count);
+      const exported = await popup.evaluate(() => JSON.parse(window.downloads.at(-1).text));
+      assert.deepEqual(exported.android.files, ['latest.xml']);
+      assert.match(await popup.locator('#android-status').textContent(), /2 элементов/);
+    }
     await popup.evaluate(() => { window.switchTab = true; window.tabCalls = 0; });
     await popup.locator('#screenshot').check();
     await popup.locator('#scan').click();
